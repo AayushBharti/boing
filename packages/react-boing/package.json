@@ -1,0 +1,70 @@
+{
+  "name": "react-boing",
+  "version": "0.0.0",
+  "description": "Toasts that feel alive: spring-physics toast notifications for React.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "node --test \"src/**/*.test.ts\" && vitest run",
+    "test:dist": "node -e \"const c = require('./dist/index.cjs'); import('./dist/index.js').then((m) => { if (typeof m.toast.success !== 'function' || typeof c.toast.success !== 'function') { process.exit(1); } }, () => process.exit(1));\"",
+    "typecheck": "tsc -p ."
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vitest": "^5.1.0"
+  },
+  "keywords": [
+    "toast",
+    "notification",
+    "spring",
+    "animation",
+    "react",
+    "toast-animation",
+    "animated-toast",
+    "motion",
+    "react-toast",
+    "notifications"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "homepage": "https://boing.aayushbharti.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AayushBharti/boing.git",
+    "directory": "packages/react-boing"
+  },
+  "bugs": {
+    "url": "https://github.com/AayushBharti/boing/issues"
+  },
+  "author": "aayushbharti"
+}
