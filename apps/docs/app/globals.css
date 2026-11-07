@@ -1,0 +1,316 @@
+@import 'tailwindcss';
+
+/*
+ * Boing design tokens. Source of truth: apps/docs/DESIGN.md §1.
+ * lib/brand.ts BRAND repeats a few of these as hex for places CSS cannot reach (SVG fills, OG cards, themeColor):
+ * BRAND.blue = --color-blue, BRAND.blueOnDark = --color-blue-hot, BRAND.inkDeep = --color-ink-deep. Change both together.
+ * Fonts come from next/font in app/layout.tsx (--font-gsf = Google Sans Flex, --font-gsc = Google Sans Code).
+ */
+@theme inline {
+  --font-sans: var(--font-gsf), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-gsc), ui-monospace, monospace;
+}
+
+@theme {
+  /* Palette (DESIGN.md §1). */
+  --color-ink-deep: #050a17;
+  --color-ink-2: #0a1733;
+  --color-navy: #0b2f86;
+  --color-blue: #1f5bff;
+  --color-blue-hot: #3d7bff;
+  --color-sky: #b7cdff;
+  --color-paper: #f3f6fb;
+  --color-sunk: #e9eef6;
+  --color-ink: #0b1222;
+  --color-ink-hover: #1b2a4a;
+  --color-text-2: rgb(11 18 34 / 0.62);
+  --color-line: rgb(5 10 23 / 0.08);
+  /* Hover fills: white buttons on paper, white buttons on dark. */
+  --color-paper-hover: #eef3fd;
+  --color-sunk-hover: #e6ecf7;
+  /* Inline code background on paper. */
+  --color-code-bg: rgb(5 10 23 / 0.06);
+  /* Text on the dark footer: headings and links on hover, then body text. */
+  --color-on-dark: rgb(240 245 255);
+  --color-on-dark-2: rgb(225 234 255 / 0.72);
+
+  /* Blue-tinted shadows, never grey. */
+  --shadow-ring: 0 0 0 1px rgb(5 10 23 / 0.05);
+  --shadow-card: 0 0 0 1px rgb(5 10 23 / 0.05), 0 1px 2px rgb(5 10 23 / 0.04), 0 18px 40px -28px rgb(15 45 130 / 0.25);
+  --shadow-lift: 0 0 0 1px rgb(5 10 23 / 0.08), 0 1px 2px rgb(5 10 23 / 0.05), 0 24px 44px -26px rgb(15 45 130 / 0.34);
+  --shadow-frame: 0 40px 90px -40px rgb(15 45 130 / 0.5);
+
+  /* Radii: rounded-btn, rounded-rail, rounded-tab, rounded-nav, rounded-art, rounded-card, rounded-frame. */
+  --radius-btn: 11px;
+  --radius-rail: 13px;
+  --radius-tab: 10px;
+  --radius-nav: 16px;
+  --radius-art: 20px;
+  --radius-card: 24px;
+  --radius-frame: 26px;
+
+  /* Easing utilities: ease-hover, ease-out-expo, ease-in-out. */
+  --ease-hover: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  /* Hover durations by their DESIGN.md names, for arbitrary values: duration-(--t-in). The hover ease is --ease-hover. */
+  --t-in: 0.14s;
+  --t-out: 0.2s;
+  /* Film grain for the hero sky (inline SVG feTurbulence). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /*
+   * Space kept clear of the fixed nav (18px offset + 50px tall + breathing room): anchor jumps land headings here (native
+   * and Lenis, which reads scroll-margin), and sticky rails pin here. Toc.tsx and SiteNav.tsx mirror the nav geometry.
+   */
+  --nav-clear: 100px;
+  color-scheme: light;
+  scrollbar-color: rgb(11 18 34 / 0.28) transparent;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Rounded Google Sans Flex everywhere (ROND axis loaded in app/layout.tsx). Inherited by every element. */
+    font-variation-settings: 'ROND' 100;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgb(31 91 255 / 0.2);
+  }
+
+  /*
+   * Focus ring (DESIGN.md §5): 2px neutral ring, 2px off the element: ink on paper, white on dark surfaces (the hero
+   * sky, footer, dark nav, and anything marked data-dark-surface). Drawn with outline rather than box-shadow so it
+   * survives elements that set their own shadow.
+   */
+  :root {
+    --focus-ring: var(--color-ink);
+  }
+  [data-hero],
+  footer,
+  [data-tone='dark'],
+  [data-dark-surface] {
+    --focus-ring: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  [id] {
+    scroll-margin-top: var(--nav-clear);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/*
+ * Hover + press feedback for buttons (DESIGN.md §1 Motion): colours/shadow ease out over --t-out and in over --t-in;
+ * press is scale(.97) over 150ms ease-out.
+ */
+@utility btn-press {
+  transition:
+    background-color var(--t-out) var(--ease-hover),
+    color var(--t-out) var(--ease-hover),
+    box-shadow var(--t-out) var(--ease-hover),
+    scale 150ms ease-out;
+  &:hover {
+    transition-duration: var(--t-in), var(--t-in), var(--t-in), 150ms;
+  }
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* Lenis (components/site/SmoothScroll.tsx) needs these to take over native scrolling cleanly. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/*
+ * Hero load choreography (DESIGN.md §2). Keyframes are inert until a class below applies them, and those classes only
+ * animate under no-preference, so reduced motion renders every element in its final state.
+ */
+@keyframes hero-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes hero-sunrise {
+  from { opacity: 0.2; translate: 0 38%; scale: 0.78; }
+}
+@keyframes hero-breathe {
+  to { opacity: 0.86; translate: 2.5% -4%; scale: 1.08; }
+}
+@keyframes hero-rise-pill {
+  from { opacity: 0; translate: 0 14px; scale: 0.94; }
+}
+@keyframes hero-word {
+  from { translate: 0 112%; rotate: 7deg; }
+}
+@keyframes hero-rise {
+  from { opacity: 0; translate: 0 18px; }
+}
+@keyframes hero-work-arrive {
+  from { opacity: 0; translate: 0 120px; }
+}
+@keyframes hero-work-arrive-short {
+  from { opacity: 0; translate: 0 48px; }
+}
+
+/* The veil is a load-time overlay only: at rest (and always under reduced motion) it is fully transparent. */
+.hero-veil {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-veil { animation: hero-fade-out 1.1s cubic-bezier(0.25, 1, 0.5, 1) both; }
+  .hero-sun { animation: hero-sunrise 1.4s var(--ease-out-expo) backwards; }
+  .hero-sun-core { animation: hero-breathe 16s cubic-bezier(0.65, 0, 0.35, 1) 1.4s infinite alternate; }
+  /* HeroSky sets data-offscreen while the hero is scrolled out of view: no point animating what nobody sees. */
+  [data-hero][data-offscreen] .hero-sun-core { animation-play-state: paused; }
+  .hero-pill { animation: hero-rise-pill 0.7s var(--ease-out-expo) 0.04s backwards; }
+  /* Each word's delay comes from RiseWords as an inline animation-delay. */
+  .hero-word { animation: hero-word 0.95s var(--ease-out-expo) backwards; transform-origin: left bottom; }
+  .hero-sub { animation: hero-rise 0.8s var(--ease-out-expo) 0.43s backwards; }
+  .hero-install { animation: hero-rise 0.8s var(--ease-out-expo) 0.53s backwards; }
+  .hero-secondary { animation: hero-rise 0.8s var(--ease-out-expo) 0.53s backwards; }
+  .hero-work { animation: hero-work-arrive 1.2s var(--ease-out-expo) 0.5s backwards; }
+  .hero-try { animation: hero-rise 0.8s var(--ease-out-expo) 0.63s backwards; }
+
+  @media (max-width: 639px) {
+    .hero-work { animation-name: hero-work-arrive-short; }
+  }
+}
+
+/*
+ * Home feature art loops (components/home/FeatureArt.tsx). Each art root sets --spring to the library's own
+ * springEasing() linear() curve, so the morphs settle like real Boing toasts. Off under reduced motion, where the
+ * markup's static classes show each piece's most telling frame.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .art-spin { animation: art-spin 0.8s linear infinite; }
+  .art-morph { animation: art-morph 4.8s infinite; }
+  .art-morph-from { animation: art-morph-from 4.8s infinite; }
+  .art-morph-to { animation: art-morph-to 4.8s infinite; }
+  .art-pop { animation: art-pop 4.8s infinite; }
+  .art-morph-code { animation: art-morph-code 4.8s infinite; }
+  .art-draw { stroke-dasharray: 1; animation: art-draw 3.2s linear infinite; }
+  .art-dismiss { animation: art-dismiss 6s infinite; }
+  .art-focus { animation: art-focus 6s infinite; }
+  .art-key-focus { animation: art-key 6s infinite; }
+  .art-key-esc { animation: art-key 6s 3.2s infinite backwards; }
+  .art-theme { animation: art-theme 7.5s infinite; }
+  .art-theme-label-dark { animation: art-label-dark 7.5s infinite; }
+  .art-theme-label-light { animation: art-label-light 7.5s infinite; }
+  .art-theme-label-custom { animation: art-label-custom 7.5s infinite; }
+  .art-theme-code { animation: art-theme-code 7.5s infinite; }
+}
+@keyframes art-spin { to { rotate: 360deg; } }
+@keyframes art-morph {
+  0% { width: 178px; opacity: 0; scale: 0.9; animation-timing-function: var(--spring); }
+  8%, 40% { width: 178px; opacity: 1; scale: 1; }
+  40% { animation-timing-function: var(--spring); }
+  54%, 88% { width: 163px; opacity: 1; scale: 1; }
+  88% { animation-timing-function: ease-in; }
+  96%, 100% { width: 163px; opacity: 0; scale: 0.94; }
+}
+@keyframes art-morph-from {
+  0%, 40% { opacity: 1; translate: 0 0; }
+  44%, 100% { opacity: 0; translate: 0 -6px; }
+}
+@keyframes art-morph-to {
+  0%, 44% { opacity: 0; translate: 0 6px; animation-timing-function: var(--spring); }
+  56%, 100% { opacity: 1; translate: 0 0; }
+}
+@keyframes art-pop {
+  0%, 44% { scale: 0.4; animation-timing-function: var(--spring); }
+  58%, 100% { scale: 1; }
+}
+@keyframes art-morph-code {
+  0%, 42% { opacity: 0.45; }
+  50%, 88% { opacity: 1; }
+  96%, 100% { opacity: 0.45; }
+}
+@keyframes art-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  45%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes art-key {
+  0%, 8% { translate: 0 0; background-color: #fff; }
+  10%, 15% { translate: 0 2px; background-color: var(--color-sunk); }
+  18%, 100% { translate: 0 0; background-color: #fff; }
+}
+@keyframes art-focus {
+  0%, 12% { outline-color: transparent; }
+  15%, 64% { outline-color: var(--color-blue); }
+  67%, 100% { outline-color: transparent; }
+}
+@keyframes art-dismiss {
+  0%, 66% { opacity: 1; scale: 1; translate: 0 0; animation-timing-function: ease-in; }
+  73%, 84% { opacity: 0; scale: 0.9; translate: 0 -8px; }
+  84% { animation-timing-function: var(--spring); }
+  96%, 100% { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes art-theme {
+  0%, 28% { background: var(--dark-bg); color: var(--dark-fg); border-radius: 22px; }
+  28% { animation-timing-function: var(--spring); }
+  36%, 61% { background: #fff; color: var(--color-ink); border-radius: 22px; }
+  61% { animation-timing-function: var(--spring); }
+  69%, 94% { background: var(--brand-bg); color: #fff; border-radius: 8px; }
+  94% { animation-timing-function: ease-in-out; }
+  100% { background: var(--dark-bg); color: var(--dark-fg); border-radius: 22px; }
+}
+@keyframes art-label-dark {
+  0%, 30%, 97%, 100% { color: #fff; background-color: rgb(255 255 255 / 0.12); }
+  34%, 93% { color: rgb(255 255 255 / 0.45); background-color: transparent; }
+}
+@keyframes art-label-light {
+  0%, 30%, 67%, 100% { color: rgb(255 255 255 / 0.45); background-color: transparent; }
+  34%, 63% { color: #fff; background-color: rgb(255 255 255 / 0.12); }
+}
+@keyframes art-label-custom {
+  0%, 63%, 97%, 100% { color: rgb(255 255 255 / 0.45); background-color: transparent; }
+  67%, 93% { color: #fff; background-color: rgb(255 255 255 / 0.12); }
+}
+@keyframes art-theme-code {
+  0%, 63%, 97%, 100% { opacity: 0.45; }
+  67%, 93% { opacity: 1; }
+}
+
+/*
+ * Preview stages (home showcase, playground): components/toaster.tsx portals the library's viewport into an element
+ * marked data-toast-stage. The viewport fills that element (minus its --stage-inset) instead of the window, and the toast's distance from the
+ * stage top (or bottom) comes from the stage's --stage-toast-top (--stage-toast-bottom). They target DOM created by the toast library, so they cannot be
+ * utilities.
+ */
+[data-toast-stage] > .boing-viewport { position: absolute; inset: var(--stage-inset, 0); }
+[data-toast-stage] > .boing-viewport[data-position^='top'] .boing-slot { top: var(--stage-toast-top); }
+[data-toast-stage] > .boing-viewport[data-position^='bottom'] .boing-slot { bottom: var(--stage-toast-bottom, 16px); }
