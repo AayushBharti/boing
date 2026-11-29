@@ -5,3 +5,5 @@ dist
 next-env.d.ts
 .superpowers
 .impeccable
+.vercel
+.env*

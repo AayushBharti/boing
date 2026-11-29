@@ -1,6 +1,6 @@
 {
   "name": "react-boing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Toasts that feel alive: spring-physics toast notifications for React.",
   "type": "module",
   "sideEffects": false,
