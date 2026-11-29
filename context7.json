@@ -1,0 +1,28 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Boing (react-boing)",
+  "description": "Zero-dependency React toast library with spring physics. Render <Toaster /> once, call toast.success/error/warning/info/loading from client code, and morph the visible toast in place with toast.update or toast.promise. Supports action and undo buttons, progress, held modes (replace, list, queue), CSS-variable theming, a synthesised chime, live-region announcements, keyboard shortcuts and reduced motion.",
+  "folders": [],
+  "excludeFolders": [
+    "apps/docs/components",
+    "apps/docs/app",
+    "apps/docs/test",
+    "apps/docs/public",
+    "apps/docs/.next",
+    "packages/react-boing/test",
+    "packages/react-boing/dist",
+    "node_modules",
+    "scripts",
+    "assets",
+    ".github",
+    ".impeccable"
+  ],
+  "rules": [
+    "Render <Toaster /> exactly once, near the root of the app (in Next.js App Router, in app/layout.tsx); it injects its own stylesheet, so do not import any CSS.",
+    "Call toast functions only in client code, such as event handlers or 'use client' components; never during server rendering.",
+    "To change a toast that is already showing (loading to success, progress, new text), call toast.update(id, patch) with the id returned by the first call, or use toast.promise; do not fire a new toast for each step.",
+    "For undo, pass an action whose onClick returns a patch such as { type: 'info', title: 'Restored' }: the toast morphs into it; returning nothing dismisses the toast.",
+    "Errors, loading toasts and toasts with a button stay until dismissed; pass duration (ms) to override, and use toast.configure({ held: 'list' }) or { held: 'queue' } to keep sticky toasts on screen while new ones arrive.",
+    "Style toasts with CSS variables on .boing-viewport (for example --boing-bg, --boing-fg, --boing-radius) or a per-toast className, and pass nonce to <Toaster /> under a strict Content Security Policy."
+  ]
+}
