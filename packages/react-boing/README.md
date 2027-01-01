@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://aayushbharti.in/projects/boing/launch-c6db2e26.mp4">
-    <img width="720" alt="Boing launch film: a dot jumps out of the logo and opens into a toast, one toast morphs from Saving changes to Changes saved, a spring curve changes its bounce, and toasts land in any corner, ending on npm i react-boing" src="https://raw.githubusercontent.com/AayushBharti/boing/main/assets/launch.gif" />
+    <img width="720" alt="Play the 35-second Boing launch film: Toasts that feel alive" src="https://raw.githubusercontent.com/AayushBharti/boing/main/assets/launch-film.png" />
   </a>
 </p>
 
