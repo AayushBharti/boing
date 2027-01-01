@@ -1,10 +1,12 @@
 <a name="readme-top"></a>
 
 <p align="center">
-  <a href="https://boing.aayushbharti.in/">
-    <img width="720" alt="A Boing toast springing in as a small circle, opening into a pill with its message, then morphing into a new toast in place" src="https://raw.githubusercontent.com/AayushBharti/boing/main/assets/demo.gif" />
+  <a href="https://aayushbharti.in/projects/boing/launch-c6db2e26.mp4">
+    <img width="720" alt="Boing launch film: a dot jumps out of the logo and opens into a toast, one toast morphs from Saving changes to Changes saved, a spring curve changes its bounce, and toasts land in any corner, ending on npm i react-boing" src="https://raw.githubusercontent.com/AayushBharti/boing/main/assets/launch.gif" />
   </a>
 </p>
+
+<p align="center"><a href="https://aayushbharti.in/projects/boing/launch-c6db2e26.mp4">▶ Watch the 35-second film</a> · sound on</p>
 
 <p align="center">
   <h3 align="center">Boing</h3>
